@@ -36,6 +36,10 @@
         <activity
             android:name=".activities.CreateAccountActivity"
             android:exported="false" />
+            
+        <activity
+            android:name=".activities.HomeActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
