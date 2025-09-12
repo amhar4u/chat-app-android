@@ -1,3 +1,28 @@
 <resources>
     <string name="app_name">Messenger</string>
+    <string name="chatapp_name">ChatApp</string>
+    <string name="welcome">Welcome</string>
+    <string name="skip">Skip</string>
+    <string name="connect_with_friends">Connect with Friends</string>
+    <string name="connect_description">Start conversations, share moments, and stay connected with people who matter most to you.</string>
+    <string name="get_started">Get Started</string>
+    <string name="hello">Hello</string>
+    <string name="sign_into_account">Sign into your Account</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="remember_me">Remember Me</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="sign_in">Sign In</string>
+    <string name="dont_have_account">Don\'t have an account?</string>
+    <string name="sign_up">Sign up</string>
+    <string name="create_account">Create Account</string>
+    <string name="fill_information">Fill your information below</string>
+    <string name="name">Name</string>
+    <string name="agree_with">Agree with</string>
+    <string name="terms_condition">Terms &amp; Condition</string>
+    <string name="already_have_account">Already have an account?</string>
+    <string name="sign_in_link">Sign in</string>
+    <string name="connect_chat_share">Connect, Chat, and Share with people around the world</string>
+    <string name="welcome_lets_get_started">Welcome! Let\'s get started</string>
 </resources>
