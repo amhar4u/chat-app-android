@@ -9,10 +9,15 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.messenger.R;
+import com.example.messenger.database.DatabaseHelper;
+import com.example.messenger.models.User;
+import com.example.messenger.utils.PreferenceManager;
+import com.example.messenger.utils.ValidationUtils;
 
 public class SignInActivity extends AppCompatActivity {
 
@@ -26,12 +31,17 @@ public class SignInActivity extends AppCompatActivity {
     private TextView signUpText;
     
     private boolean isPasswordVisible = false;
+    private DatabaseHelper databaseHelper;
+    private PreferenceManager preferenceManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign_in);
 
+        databaseHelper = new DatabaseHelper(this);
+        preferenceManager = new PreferenceManager(this);
+        
         initViews();
         setupClickListeners();
     }
@@ -98,9 +108,48 @@ public class SignInActivity extends AppCompatActivity {
     private void handleSignIn() {
         String email = emailEditText.getText().toString().trim();
         String password = passwordEditText.getText().toString().trim();
+        boolean rememberMe = rememberMeCheckBox.isChecked();
         
-        // TODO: Implement sign in logic
-        // For now, just show a message or navigate to main app
+        // Validate input fields
+        String emailError = ValidationUtils.getEmailError(email);
+        String passwordError = ValidationUtils.getPasswordError(password);
+        
+        if (emailError != null) {
+            emailEditText.setError(emailError);
+            emailEditText.requestFocus();
+            return;
+        }
+        
+        if (passwordError != null) {
+            passwordEditText.setError(passwordError);
+            passwordEditText.requestFocus();
+            return;
+        }
+        
+        // Clear previous errors
+        emailEditText.setError(null);
+        passwordEditText.setError(null);
+        
+        // Attempt to login
+        User user = databaseHelper.loginUser(email, password);
+        
+        if (user != null) {
+            // Login successful
+            preferenceManager.saveUserSession(user, rememberMe);
+            
+            Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show();
+            
+            // Navigate to home activity
+            Intent intent = new Intent(SignInActivity.this, HomeActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        } else {
+            // Login failed
+            Toast.makeText(this, "Invalid email or password", Toast.LENGTH_SHORT).show();
+            passwordEditText.setText("");
+            passwordEditText.requestFocus();
+        }
     }
 
     private void navigateToCreateAccount() {
