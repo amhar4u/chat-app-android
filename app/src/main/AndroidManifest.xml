@@ -20,6 +20,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        
+        <activity
+            android:name=".activities.WelcomeActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".activities.ChatAppActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".activities.SignInActivity"
+            android:exported="false" />
+            
+        <activity
+            android:name=".activities.CreateAccountActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
