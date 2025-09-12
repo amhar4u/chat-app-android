@@ -9,10 +9,15 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.messenger.R;
+import com.example.messenger.database.DatabaseHelper;
+import com.example.messenger.models.User;
+import com.example.messenger.utils.PreferenceManager;
+import com.example.messenger.utils.ValidationUtils;
 
 public class CreateAccountActivity extends AppCompatActivity {
 
@@ -30,12 +35,17 @@ public class CreateAccountActivity extends AppCompatActivity {
     
     private boolean isPasswordVisible = false;
     private boolean isConfirmPasswordVisible = false;
+    private DatabaseHelper databaseHelper;
+    private PreferenceManager preferenceManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_create_account);
 
+        databaseHelper = new DatabaseHelper(this);
+        preferenceManager = new PreferenceManager(this);
+        
         initViews();
         setupClickListeners();
     }
@@ -127,7 +137,76 @@ public class CreateAccountActivity extends AppCompatActivity {
         String confirmPassword = confirmPasswordEditText.getText().toString().trim();
         boolean termsAccepted = termsCheckBox.isChecked();
         
-        // TODO: Implement sign up logic with validation
-        // For now, just show a message or navigate to main app
+        // Validate input fields
+        String nameError = ValidationUtils.getNameError(name);
+        String emailError = ValidationUtils.getEmailError(email);
+        String passwordError = ValidationUtils.getPasswordError(password);
+        String confirmPasswordError = ValidationUtils.getConfirmPasswordError(password, confirmPassword);
+        
+        if (nameError != null) {
+            nameEditText.setError(nameError);
+            nameEditText.requestFocus();
+            return;
+        }
+        
+        if (emailError != null) {
+            emailEditText.setError(emailError);
+            emailEditText.requestFocus();
+            return;
+        }
+        
+        if (passwordError != null) {
+            passwordEditText.setError(passwordError);
+            passwordEditText.requestFocus();
+            return;
+        }
+        
+        if (confirmPasswordError != null) {
+            confirmPasswordEditText.setError(confirmPasswordError);
+            confirmPasswordEditText.requestFocus();
+            return;
+        }
+        
+        if (!termsAccepted) {
+            Toast.makeText(this, "Please accept the terms and conditions", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        // Clear previous errors
+        nameEditText.setError(null);
+        emailEditText.setError(null);
+        passwordEditText.setError(null);
+        confirmPasswordEditText.setError(null);
+        
+        // Check if email already exists
+        if (databaseHelper.isEmailExists(email)) {
+            emailEditText.setError("Email already exists");
+            emailEditText.requestFocus();
+            return;
+        }
+        
+        // Create new user
+        User newUser = new User(email, password, name);
+        boolean isRegistered = databaseHelper.registerUser(newUser);
+        
+        if (isRegistered) {
+            // Registration successful
+            Toast.makeText(this, "Account created successfully!", Toast.LENGTH_SHORT).show();
+            
+            // Auto login the user
+            User loginUser = databaseHelper.loginUser(email, password);
+            if (loginUser != null) {
+                preferenceManager.saveUserSession(loginUser, false); // Default remember me to false for new accounts
+                
+                // Navigate to home activity
+                Intent intent = new Intent(CreateAccountActivity.this, HomeActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            }
+        } else {
+            // Registration failed
+            Toast.makeText(this, "Registration failed. Please try again.", Toast.LENGTH_SHORT).show();
+        }
     }
 }
